@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat - Discord Clone</title>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h2>Welcome, {{ username }} (Room: {{ room }})</h2>
+
+    <div id="chat-box" style="border:1px solid #ccc; height:300px; overflow-y:scroll; margin-bottom:10px;"></div>
+
+    <input type="text" id="msg" placeholder="Type a message">
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const socket = io();
+        let username = "{{ username }}";
+        let room = "{{ room }}";
+
+        socket.emit("join", {room: room, username: username});
+
+        socket.on("message", (msg) => {
+            const box = document.getElementById("chat-box");
+            box.innerHTML += msg + "<br>";
+            box.scrollTop = box.scrollHeight;
+        });
+
+        function sendMessage() {
+            const msg = document.getElementById("msg").value;
+            if (msg.trim() !== "") {
+                socket.emit("message", {room: room, username: username, message: msg});
+                document.getElementById("msg").value = "";
+            }
+        }
+    </script>
+</body>
+</html>
